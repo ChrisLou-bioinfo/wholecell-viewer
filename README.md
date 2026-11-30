@@ -1,5 +1,7 @@
 # wholecell-viewer
 
+> **Agentic research, not yet verified.** This code and the models it builds were produced largely by AI coding agents (Claude Code) under human direction; they have not been peer reviewed and are still being checked, so use them with care.
+
 One WebGPU viewer for the whole-cell molecular models of the yeast + human (Jurkat T cell) project, and for future
 cells. The start screen lists the cells of a registry (`cells.json`). A cell opens at its default view, and you can
 stream its ~10⁷–10⁹ macromolecules at residue resolution around a cut through the cell, inspect molecules and load their
