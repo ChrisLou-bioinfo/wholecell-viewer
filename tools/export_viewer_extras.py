@@ -270,6 +270,11 @@ def coarsen_plan(nbeads, budget):
 def _species_meta(C):
     import pandas as pd
     S = pd.read_csv(os.path.join(C.b, "inventory", "species.tsv"), sep="\t", dtype=str).set_index("species_id")
+    lp = os.path.join(C.b, "library", "species.tsv")
+    if os.path.exists(lp):   # the structure the library actually built from (the library may pick another PDB entry)
+        L = pd.read_csv(lp, sep="\t", dtype=str).drop_duplicates("ing_id").set_index("ing_id")["struct_src"].dropna()
+        k = S.index.intersection(L.index)
+        S.loc[k, "struct_src"] = L.loc[k].values
     names = {}
     up = C.D.get("uniprot_names")
     if up and os.path.exists(up):
@@ -291,6 +296,50 @@ def lib_dir(C):
     return str(p).replace("{build}", C.b) if p else os.path.join(C.b, "library", "lib")
 
 
+def _cif_plddt(txt):
+    """per-residue pLDDT (CA B-factor) of an AlphaFold DB mmCIF model, in residue order"""
+    cols, out = [], []
+    for ln in txt.splitlines():
+        if ln.startswith("_atom_site."):
+            cols.append(ln.split(".", 1)[1].strip())
+        elif ln.startswith(("ATOM", "HETATM")) and cols:
+            f = ln.split()
+            if f[cols.index("label_atom_id")] == "CA":
+                out.append(float(f[cols.index("B_iso_or_equiv")]))
+    return np.array(out)
+
+
+def afdb_plddt(C, todo):
+    """{species: per-bead pLDDT} for AlphaFold DB monomers whose library entry stores none (Jurkat). The library keeps the
+    residues with pLDDT >= 50 in residue order (plus TRANSMEM segments); the CA B-factors of the same AFDB model are mapped
+    onto the beads when the kept count matches, else only the mean pLDDT of the residues >= 50 is returned.
+    Input: the build's frozen AFDB tar + index (config frozen_inputs lib_afdb_human_tar[_index])."""
+    import gzip
+    fi = json.load(open(os.path.join(C.b, "config.resolved.json"))).get("frozen_inputs") or {}
+    tar, idx = (fi.get(k, {}).get("path") for k in ("lib_afdb_human_tar", "lib_afdb_human_tar_index"))
+    if not (tar and os.path.exists(tar)):
+        tar = os.environ.get("WHOLECELL_AFDB_TAR", tar)   # another copy of the same tar (same md5, so the index offsets hold)
+    if not (todo and tar and idx and os.path.exists(tar) and os.path.exists(idx)):
+        if todo:
+            log(f"afdb_plddt: AFDB tar or index not found ({tar}, {idx}): no pLDDT for {len(todo)} AF monomers")
+        return {}, {}
+    I = json.load(open(idx)); per, mean = {}, {}
+    with open(tar, "rb") as fh:
+        for lid, (acc, nb) in todo.items():
+            if acc not in I:
+                continue
+            off, size = I[acc]; fh.seek(off)
+            pl = _cif_plddt(gzip.decompress(fh.read(size)).decode())
+            k = pl >= 50
+            if not k.any():
+                continue
+            mean[lid] = float(pl[k].mean())
+            if int(k.sum()) == nb:
+                per[lid] = pl[k]
+    log(f"afdb_plddt: {len(todo)} AF monomers without stored pLDDT: per-bead {len(per)}, mean only {len(mean) - len(per)}")
+    return per, mean
+
+
 def step_library(C):
     S0 = tile_scan(C)
     sp = (S0["key"] >> np.uint64(16)).astype(np.int64); rg = (S0["key"] & np.uint64(0xFFFF)).astype(np.int64)
@@ -310,6 +359,18 @@ def step_library(C):
         libs = list(ex.map(_load_lib, [os.path.join(libdir, f"{i}.npz") for i in C.ids], chunksize=16))
     log(f"library: loaded {NT} npz in {time.time() - t0:.0f} s")
     nb = np.array([len(l[0]) for l in libs], np.int64)
+    todo = {}
+    for i, lid in enumerate(C.ids):
+        ss = str(S.loc[lid, "struct_src"]) if lid in S.index and not isinstance(S.loc[lid], __import__("pandas").DataFrame) else ""
+        if ss.startswith("afdb_monomer:") and "_plddt" not in libs[i][3] and libs[i][3].get("plddt_mean") is None:
+            todo[lid] = (ss.split(":", 1)[1], int(nb[i]))
+    afp, afm = afdb_plddt(C, todo)
+    for i, lid in enumerate(C.ids):
+        if lid in afp:   # beads are Morton-ordered in _load_lib: reorder the residue-order pLDDT the same way
+            b0 = np.load(os.path.join(libdir, f"{lid}.npz"))["beads"].astype(np.float64)
+            libs[i][3]["_plddt"] = afp[lid][morton_order(b0)]
+        if lid in afm:
+            libs[i][3]["plddt_mean"] = afm[lid]
     stride = coarsen_plan(nb, 1 << 24)
     q = 0.005
     B_, K_, P_, ST, types = [], [], [], [], []; bo = so = 0
@@ -691,7 +752,9 @@ def step_bookmarks(C):
     v7 = {}
     if C.D.get("bookmarks_v7") and os.path.exists(C.D["bookmarks_v7"]):
         v7 = {b["name"]: b for b in json.load(open(C.D["bookmarks_v7"]))}
-    tot = int(json.load(open(os.path.join(C.b, "pack", "summary.json"))).get("instances") or C.cell["stats"].get("instances") or 0)
+    ec = os.path.join(C.web, "encode_check.json")   # every molecule in the viewer (packed + pre-placed), else packed only
+    tot = int((json.load(open(ec)).get("instances_decoded") if os.path.exists(ec) else 0)
+              or json.load(open(os.path.join(C.b, "pack", "summary.json"))).get("instances") or C.cell["stats"].get("instances") or 0)
     lab = lambda p: int(cell.labels(np.asarray(p, float)[None])[0])  # noqa: E731
     name_of = {v: k for k, v in lcode.items()}
 

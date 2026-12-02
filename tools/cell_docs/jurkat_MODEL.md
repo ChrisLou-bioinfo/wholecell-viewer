@@ -210,12 +210,13 @@ Checks run on this build:
   proteins), with one generic mammalian composition for every membrane: PC 45%, PE 20%, SM 10%, PS 8%, PI 5%, other
   12%. Cholesterol is not drawn. Lipids are an illustration, not part of the packed model.
 - **Views:** Molecules (cut plane and slab), Organelles and Membranes (whole-cell surfaces); 11 guided views and a tour.
-- **Colour by:** compartment palette, structure source (PDB or AlphaFold), abundance (copies per cell), random per
-  protein type, or every placement region.
+- **Colour by:** compartment palette, structure source (PDB or AlphaFold), AlphaFold confidence (per-residue pLDDT of
+  the AlphaFold DB model; AlphaFold single proteins only), abundance (copies per cell), random per protein type, or
+  every placement region.
 - **Inspect and search:** click a molecule for its name, subunits, compartment, copies in the model, mass and structure
   source, and open its atomic model in Mol*. Search finds a protein and flies to its nearest copy.
 - **Motion** (optional) is illustrative, not simulated.
-- This build has no AlphaFold confidence colouring, no interaction-module colouring and no diffusion example.
+- This build has no interaction-module colouring and no diffusion example.
 
 ## Known limitations
 

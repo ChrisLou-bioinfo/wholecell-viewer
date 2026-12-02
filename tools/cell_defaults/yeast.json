@@ -831,7 +831,7 @@
   {
    "kind": "membrane",
    "name": "Cell wall",
-   "caption": "Mannoprotein brush (outer 35 nm) over the beta-glucan layer, plasma membrane below.",
+   "caption": "Mannoprotein brush (outer 35 nm) over the beta-glucan layer (the wall polysaccharides are not drawn), plasma membrane below.",
    "width": 260,
    "slab": 40,
    "membrane": "PM",
@@ -858,7 +858,7 @@
   {
    "kind": "label",
    "name": "Cytoplasm",
-   "caption": "Crowded cytoplasm (~93 mg/mL): 80S ribosomes (pink), most of them threaded on mRNAs as polysomes, with glycolytic enzymes and tRNAs.",
+   "caption": "Crowded cytoplasm (~180 mg/mL of protein and RNA): 80S ribosomes (pink), most of them threaded on mRNAs as polysomes, with glycolytic enzymes and tRNAs.",
    "width": 160,
    "slab": 30,
    "label": "cytosol",
@@ -932,7 +932,7 @@
   {
    "kind": "region",
    "name": "Nucleus-vacuole junction",
-   "caption": "Nucleus-vacuole junction: where a vacuole lobe lies against the nucleus, Vac8 on the vacuolar membrane binds the outer-nuclear-membrane protein Nvj1 (teal; Vac8-Nvj1 structure 5XJG). Nvj1's membrane anchor and linker are not resolved and not drawn.",
+   "caption": "Nucleus-vacuole junction: where the vacuole lies against the nucleus, Vac8 on the vacuolar membrane binds the outer-nuclear-membrane protein Nvj1 (teal; Vac8-Nvj1 structure 5XJG). Nvj1's membrane anchor and linker are not resolved and not drawn.",
    "width": 300,
    "slab": 40,
    "region": "nucleus_vacuole_junction"
@@ -940,7 +940,7 @@
   {
    "kind": "prim",
    "name": "Bud scar",
-   "caption": "Bud scar: the chitin ring a mother cell keeps from each division, about 1 um across, its rim (pale microfibrils, half the cell's chitin) raised above the mannoprotein surface. Shown in section through the ring; a daughter's birth scar has no chitin rim and is not modelled.",
+   "caption": "Bud scar: the chitin ring a mother cell keeps from each division, about 1 um across, its rim raised above the mannoprotein surface (the chitin itself is not drawn). Shown in section through the ring; a daughter's birth scar has no chitin rim and is not modelled.",
    "width": 1300,
    "slab": 60,
    "prim_class": "bud_scar",
@@ -956,7 +956,7 @@
   {
    "kind": "label",
    "name": "Chromatin",
-   "caption": "Nucleoplasm: nucleosome chains (73,150 nucleosomes, linker DNA) with RNA polymerase II and nuclear proteins.",
+   "caption": "Nucleoplasm: nucleosome chains (62,844 nucleosomes, linker DNA) with RNA polymerase II and nuclear proteins.",
    "width": 200,
    "slab": 40,
    "label": "nucleoplasm",
@@ -1007,7 +1007,7 @@
   {
    "kind": "label",
    "name": "Mitochondrion",
-   "caption": "Mitochondrial tubule: outer and inner membranes, lamellar cristae lined at their rims by rows of ATP synthase dimers (8F39 monomers in the 4B2Q dimer arrangement), mitoribosomes tethered to the inner membrane with their exit tunnels facing it, and the protein-dense matrix (~100 mg/mL).",
+   "caption": "Mitochondrial tubule: outer and inner membranes, lamellar cristae lined at their rims by rows of ATP synthase dimers (8F39 monomers in the 4B2Q dimer arrangement), mitoribosomes tethered to the inner membrane with their exit tunnels facing it, and the protein-dense matrix (~180 mg/mL).",
    "width": 420,
    "slab": 40,
    "label": "mito_matrix",
@@ -1018,7 +1018,7 @@
   {
    "kind": "membrane",
    "name": "Vacuole",
-   "caption": "Vacuolar membrane with V-ATPases. The lumen holds little protein (~4 mg/mL) but is filled with polyphosphate (purple; short chains, about 300 mM phosphate units, drawn procedurally), the cell's phosphate store made by the VTC complex. The vacuole is a cluster of lobes, as in cryo-FIB/SEM of log-phase cells.",
+   "caption": "Vacuolar membrane with V-ATPases. The lumen holds little protein (~1 mg/mL); its polyphosphate, the cell's phosphate store made by the VTC complex, is not drawn. The vacuole is one compact segmented vacuole from cryo-FIB/SEM of log-phase cells.",
    "width": 300,
    "slab": 40,
    "membrane": "VAC",

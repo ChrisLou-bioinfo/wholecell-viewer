@@ -386,7 +386,7 @@
    "sterol": 0,
    "other": 12
   },
-  "source": "generic mammalian composition of the Jurkat viewer v7 (worker.ts LCUM); cholesterol not drawn",
+  "source": "generic mammalian composition (PC 45%, PE 20%, SM 10%, PS 8%, PI 5%, other 12%); cholesterol not drawn",
   "classes": [
    "PI",
    "PE",
@@ -484,7 +484,7 @@
    "kind": "clip_plane",
    "name": "Edge of the EM data",
    "plane": "open_face",
-   "caption": "The flat bottom of the cell is the edge of the imaged EM volume, not a cell surface: the cell continues below it (about 3-4% of its volume was not imaged). There is no membrane on this face.",
+   "caption": "The flat bottom of the cell is the edge of the imaged EM volume, not a cell surface: the cell continues below it (about 1% of its volume was not imaged). There is no membrane on this face.",
    "slab": 60
   },
   {
