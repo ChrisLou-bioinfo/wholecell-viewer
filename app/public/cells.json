@@ -17,7 +17,9 @@
     "build_id": "20261123-329246b-s0-v9",
     "stamp": "BUILD_STAMP.json",
     "stamp_sha256": "f983c483c60d020a944db4e7c197e35da4f5b40f160091aa3e11ef572379d9ab",
-    "aliases": []
+    "aliases": [
+     "paper-yeast-v9"
+    ]
    },
    "files": {
     "index": "tiles/index.json",
@@ -34,9 +36,9 @@
    },
    "thumbnail": "thumb.png",
    "stats": {
-    "instances": 25844117,
+    "instances": 26334049,
     "species": 6037,
-    "volume_um3": 31.4
+    "volume_um3": 34.0
    },
    "licence": {
     "data": "CC-BY-NC-4.0",
@@ -62,7 +64,7 @@
     "stamp": "BUILD_STAMP.json",
     "stamp_sha256": "51822f6766454441623c49dc0ce92acf1a2e8b486d61c543bc42d748ed39b3ea",
     "aliases": [
-     "v7"
+     "paper-jurkat-v10"
     ]
    },
    "files": {
@@ -80,9 +82,9 @@
    },
    "thumbnail": "thumb.png",
    "stats": {
-    "instances": 874159374,
+    "instances": 944501734,
     "species": 16149,
-    "volume_um3": 701.2
+    "volume_um3": 732.3
    },
    "licence": {
     "data": "CC-BY-NC-4.0",

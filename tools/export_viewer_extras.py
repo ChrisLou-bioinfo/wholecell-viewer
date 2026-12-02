@@ -850,7 +850,7 @@ def step_features(C):
 # ------------------------------------------------------------------ docs
 def step_docs(C):
     D = C.D
-    md = open(D["model_doc"]).read()
+    md = open(os.path.join(HERE, D["model_doc"])).read()   # relative paths: from tools/ (cell_docs/<cell>_MODEL.md)
     note = D.get("model_note", "").replace("{build_id}", C.bid)
     open(os.path.join(C.out, "MODEL.md"), "w").write(f"> **Build shown:** {note}\n\n{md}")
     A = D.get("attribution", {})

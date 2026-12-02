@@ -1047,8 +1047,8 @@
    ]
   }
  ],
- "model_doc": "{yeast_root}/MODEL.md",
- "model_note": "This viewer shows the paper build {build_id} of the yeast cell, made with the unified wholecell pipeline (seed 0 of the X5 yeast model; geometry package analytic_x5_s0). The text below was written by G. Magnusson for the yeast viewer of build S (another seed, 25.2 M molecules); where numbers differ, the build's own files (cell.json, encode_meta.json) are authoritative.",
+ "model_doc": "cell_docs/yeast_MODEL.md",
+ "model_note": "Model description by G. Magnusson, written for build X of his yeast model and adapted to the build shown here, {build_id} (release tag paper-yeast-v9): numbers were re-measured on this build where its files allow; the others carry the label of the earlier build they come from.",
  "attribution": {
   "title": "Saccharomyces cerevisiae whole-cell structural model",
   "authors": "G. Magnusson and the P. Beltrao lab (ETH Zurich)",

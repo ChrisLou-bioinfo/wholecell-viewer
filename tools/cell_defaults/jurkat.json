@@ -497,8 +497,8 @@
   }
  ],
  "bookmarks_v7": "{data_root}/data/derived/web_full_v7/bookmarks.json",
- "model_doc": "{data_root}/jurkat/viewer/MODEL.md",
- "model_note": "This viewer shows the paper build {build_id} (alias v7: the reproduction of the Jurkat v7 model in the unified wholecell pipeline). Where numbers in the text below differ from the build, the build's own files (cell.json, encode_meta.json) are authoritative; the text was written for v7.",
+ "model_doc": "cell_docs/jurkat_MODEL.md",
+ "model_note": "This viewer shows the paper build {build_id} (release tag paper-jurkat-v10).",
  "attribution": {
   "title": "Jurkat T cell structural model",
   "authors": "P. Beltrao lab (ETH Zurich) and G. Magnusson",
