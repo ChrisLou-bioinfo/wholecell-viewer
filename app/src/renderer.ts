@@ -22,8 +22,10 @@ export interface MeshDraw { slot: number; vb: GPUBuffer; ib: GPUBuffer; nIdx: nu
 
 // ?debug=nofill,nomol: skip passes (diagnostics)
 const DEBUG = new Set((new URLSearchParams(location.search).get('debug') ?? '').split(','));
-const SU = GPUShaderStage;
-const BU = GPUBufferUsage;
+// guarded: browsers without WebGPU (e.g. Firefox on Linux) have no GPU* globals, and a ReferenceError here would
+// stop the whole bundle before the cell list or the "no WebGPU" message can be shown
+const SU = (typeof GPUShaderStage !== 'undefined' ? GPUShaderStage : {}) as typeof GPUShaderStage;
+const BU = (typeof GPUBufferUsage !== 'undefined' ? GPUBufferUsage : {}) as typeof GPUBufferUsage;
 
 export class Renderer {
   device!: GPUDevice; ctx!: GPUCanvasContext; format!: GPUTextureFormat; canvas: HTMLCanvasElement;

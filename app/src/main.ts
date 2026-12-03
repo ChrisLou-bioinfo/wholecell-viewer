@@ -89,7 +89,7 @@ async function boot() {
   if (!('gpu' in navigator)) {
     fail(`This browser does not expose <b>WebGPU</b>. Use a current Chrome or Edge (version 113 or later), or Safari 26 or later.
       On Linux Chrome, enable <code>chrome://flags/#enable-unsafe-webgpu</code> and <code>#enable-vulkan</code>.
-      Firefox 141+ supports WebGPU on Windows.<br><br>Also check that the page is served over <code>http://localhost</code>
+      Firefox supports WebGPU on Windows (version 141 or later) and on Apple Silicon Macs (145 or later), not yet by default on Linux.<br><br>Also check that the page is served over <code>http://localhost</code>
       (for example <code>python tools/serve.py</code>). Opening the file directly with <code>file://</code> does not work.`);
     return;
   }
