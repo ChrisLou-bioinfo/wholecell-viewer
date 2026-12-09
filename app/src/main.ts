@@ -805,14 +805,49 @@ function setRegions(rs: number[], on: boolean) {
 function setupInput() {
   let drag: null | { x: number; y: number; btn: number; moved: number; shift: boolean } = null;
   const keys = new Set<string>();
+  // Touch: two-finger pinch zooms, two-finger drag pans; one finger keeps the orbit/pick behaviour below.
+  // The canvas sets touch-action:none, so without this a tablet neither zooms the page nor the model.
+  const pts = new Map<number, { x: number; y: number }>();
+  let pinch: null | { d: number; mx: number; my: number } = null;
+  const pinchPair = () => {
+    const v = [...pts.values()].slice(0, 2);
+    if (v.length < 2) return null;
+    return { d: Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y),
+             mx: (v[0].x + v[1].x) / 2, my: (v[0].y + v[1].y) / 2 };
+  };
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId); canvas.focus();
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size >= 2) {                       // second finger down: leave orbit/pick mode, start the pinch
+      drag = null; pinch = pinchPair();
+      canvas.classList.remove('dragging');
+      if (tour) stopTour();
+      return;
+    }
     drag = { x: e.clientX, y: e.clientY, btn: e.button, moved: 0, shift: e.shiftKey };
     canvas.classList.add('dragging');
     if (tour) stopTour();
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) {
+      const p = pinchPair();
+      if (p && p.d > 6 && pinch.d > 6) {
+        // zoom towards the point between the fingers, as the wheel does, and let the fingers drag the view
+        const aspect = canvas.clientWidth / canvas.clientHeight;
+        const ray = cam.ray(p.mx / canvas.clientWidth, p.my / canvas.clientHeight, aspect);
+        const pc = add(cam.eye, scale(ray, cam.dist / dot(ray, cam.fwd)));
+        const old = cam.dist; cam.zoom(pinch.d / p.d);        // fingers apart = closer
+        const k = 1 - cam.dist / old;
+        cam.target = add(cam.target, scale(sub(pc, cam.target), k));
+        const pxPerNm = cam.pxPerNmAtUnit(canvas.clientHeight) / cam.dist;
+        cam.pan(p.mx - pinch.mx, p.my - pinch.my, pxPerNm);
+        cam.anim = null; dirty = true;
+      }
+      if (p) pinch = p;
+      return;
+    }
     if (!drag) { hover(e.clientX, e.clientY); return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
@@ -826,7 +861,16 @@ function setupInput() {
     cam.anim = null; dirty = true;
   });
   const end = (e: PointerEvent) => {
-    if (!drag) return;
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (!drag) {
+      // a finger is still on the glass (a pinch just ended): keep steering instead of freezing.
+      // moved>4 suppresses the tap-to-pick that would otherwise fire when that finger lifts.
+      const rest = [...pts.values()][0];
+      if (rest) { drag = { x: rest.x, y: rest.y, btn: 0, moved: 99, shift: false }; canvas.classList.add('dragging'); }
+      else canvas.classList.remove('dragging');
+      return;
+    }
     const wasClick = drag.moved < 4 && drag.btn === 0;
     drag = null; canvas.classList.remove('dragging');
     if (wasClick) {
