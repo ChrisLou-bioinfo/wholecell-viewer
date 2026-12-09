@@ -143,7 +143,7 @@ async function boot() {
     applyInitialView();
     $('loading').style.display = 'none';
     requestAnimationFrame(loop);
-    window.yc = { R, T, cam, fs, lib, idx, ev, geo, regions, feat, entry, applyBookmark, setType, setModule, pickAt, dyn, bookmarks, setQuality, describe, viewLink, ready: true, state: () => ({ pending: T.pendingForView(), detailPending: T.detInflight, loaded: T.loaded.size, totals: T.totals(), stats: R.stats, cam: { t: cam.target, d: cam.dist }, plane: fs.plane, gpuMs, gpuBusy, dirty }), render: () => { dirty = true; } };
+    window.yc = { R, T, cam, fs, lib, idx, ev, geo, regions, feat, entry, applyBookmark, setType, soloType, setModule, pickAt, dyn, bookmarks, setQuality, describe, viewLink, ready: true, state: () => ({ pending: T.pendingForView(), detailPending: T.detInflight, loaded: T.loaded.size, totals: T.totals(), stats: R.stats, cam: { t: cam.target, d: cam.dist }, plane: fs.plane, gpuMs, gpuBusy, dirty }), render: () => { dirty = true; } };
   } catch (e: any) {
     console.error(e);
     fail(`${String(e?.message || e)}<br><br>See the browser console for details. <a href="${startLink()}">Back to the cell list</a>`);
@@ -271,6 +271,15 @@ function setType(t: number) {
   renderSelType();
   dirty = true;
 }
+/** show only this molecule type (hides every other type); -1 restores all */
+function soloType(t: number) {
+  for (let i = 0; i < typeFlags.length; i++) {
+    if (t >= 0 && i !== t) typeFlags[i] |= 2; else typeFlags[i] &= ~2;
+  }
+  R.device.queue.writeBuffer(R.typeFlags, 0, typeFlags);
+  setType(t);
+  dirty = true;
+}
 function renderSelType() {
   const el = $('selType');
   if (selType < 0) { el.style.display = 'none'; return; }
@@ -279,9 +288,12 @@ function renderSelType() {
   el.style.display = 'block';
   el.innerHTML = `<div><b>${t.gene}</b> ${t.name}</div>
     <div class="sub" style="margin:3px 0 6px">${fmt(t.copies)} copies ${scopeWord()} · ${fmt(loaded)} in loaded tiles · ${srcLabel(t)}</div>
-    <div class="grid2"><button class="small" id="flyNearest">Fly to nearest</button><button class="small" id="clearType">Clear highlight</button></div>`;
+    <div class="grid2"><button class="small" id="flyNearest">Fly to nearest</button><button class="small" id="clearType">Clear highlight</button></div>
+    <div class="grid2" style="margin-top:4px"><button class="small" id="soloType">Only this molecule</button><button class="small" id="allTypes">Show everything</button></div>`;
   $('flyNearest').onclick = () => flyToNearest(selType);
   $('clearType').onclick = () => setType(-1);
+  $('soloType').onclick = () => soloType(selType);
+  $('allTypes').onclick = () => soloType(-1);
 }
 function searchTypes(q: string) {
   q = q.trim().toLowerCase();

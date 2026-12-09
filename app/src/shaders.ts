@@ -418,6 +418,10 @@ fn instColor(I: Inst, T: TypeInfo, kind: u32, plddt: f32, id: u32) -> vec3f {
   if (u.modes.w == 1u && (typeFlags[I.t] & 1u) == 0u) {
     let g = dot(c, vec3f(0.3, 0.59, 0.11));
     c = mix(vec3f(g), vec3f(0.93), 0.72);
+  } else if (u.modes.w == 1u) {
+    // draw the highlighted type in a saturated colour: its own palette colour is often a pale
+    // yellow/grey that disappears against the desaturated cell at whole-cell zoom
+    c = mix(vec3f(0.92, 0.10, 0.45), c, 0.12);
   }
   if (u.sel.x == id && id != 0u) { c = mix(c, vec3f(1.0, 0.92, 0.2), 0.55); }
   return c;
